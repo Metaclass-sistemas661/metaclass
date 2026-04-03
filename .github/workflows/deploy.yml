@@ -3,33 +3,92 @@ name: Deploy to Firebase
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.vscode/**'
+      - 'LICENSE'
   pull_request:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.vscode/**'
+      - 'LICENSE'
 
 concurrency:
   group: deploy-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '20'
+  FIREBASE_PROJECT: sistema-de-gestao-16e15
+
 jobs:
-  build:
-    name: Build & Lint
+  # ──────────────────────────────────────────────
+  # 1. Quality Gate — lint, typecheck, audit
+  # ──────────────────────────────────────────────
+  quality:
+    name: Quality Gate
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
 
       - name: Install dependencies
         run: npm ci
 
+      - name: Security audit (production deps)
+        run: npm audit --omit=dev --audit-level=high || true
+
       - name: TypeScript check
         run: npx tsc --noEmit
 
+      - name: Install function dependencies
+        working-directory: functions
+        run: npm ci
+
+      - name: TypeScript check (functions)
+        working-directory: functions
+        run: npx tsc --noEmit
+
+  # ──────────────────────────────────────────────
+  # 2. Build — frontend + Cloud Functions
+  # ──────────────────────────────────────────────
+  build:
+    name: Build
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
       - name: Build site
         run: npm run build
+
+      - name: Report bundle size
+        run: |
+          echo "### Bundle Size Report" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          du -sh dist/ >> $GITHUB_STEP_SUMMARY
+          find dist/assets -type f \( -name '*.js' -o -name '*.css' \) -exec du -h {} + | sort -rh >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
 
       - name: Install function dependencies
         working-directory: functions
@@ -39,85 +98,108 @@ jobs:
         working-directory: functions
         run: npm run build
 
-      - name: Upload build artifacts
+      - name: Upload hosting artifact
         uses: actions/upload-artifact@v4
         with:
           name: dist
           path: dist/
-          retention-days: 1
+          retention-days: 3
+          if-no-files-found: error
 
-      - name: Upload functions artifacts
+      - name: Upload functions artifact
         uses: actions/upload-artifact@v4
         with:
           name: functions-lib
           path: functions/lib/
-          retention-days: 1
+          retention-days: 3
+          if-no-files-found: error
 
+  # ──────────────────────────────────────────────
+  # 3a. Deploy Preview — on Pull Requests
+  # ──────────────────────────────────────────────
   deploy-preview:
     name: Deploy Preview (PR)
     needs: build
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     permissions:
+      contents: read
       checks: write
       pull-requests: write
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download build artifacts
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           name: dist
           path: dist/
 
-      - name: Download functions artifacts
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           name: functions-lib
           path: functions/lib/
 
-      - name: Install function dependencies
+      - name: Install function production dependencies
         working-directory: functions
         run: npm ci --omit=dev
 
-      - uses: FirebaseExtended/action-hosting-deploy@v0
+      - name: Deploy preview channel
+        uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          projectId: sistema-de-gestao-16e15
+          projectId: ${{ env.FIREBASE_PROJECT }}
           target: metaclass
+          expires: 7d
 
+  # ──────────────────────────────────────────────
+  # 3b. Deploy Production — on push to main
+  # ──────────────────────────────────────────────
   deploy-production:
     name: Deploy Production
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
     environment:
       name: production
       url: https://metaclass.com.br
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download build artifacts
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           name: dist
           path: dist/
 
-      - name: Download functions artifacts
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           name: functions-lib
           path: functions/lib/
 
-      - name: Install function dependencies
+      - name: Install function production dependencies
         working-directory: functions
         run: npm ci --omit=dev
 
-      - uses: FirebaseExtended/action-hosting-deploy@v0
+      - name: Deploy to live
+        id: deploy
+        uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          projectId: sistema-de-gestao-16e15
+          projectId: ${{ env.FIREBASE_PROJECT }}
           channelId: live
           target: metaclass
+
+      - name: Deployment summary
+        run: |
+          echo "### Production Deployment" >> $GITHUB_STEP_SUMMARY
+          echo "- **Status:** Deployed" >> $GITHUB_STEP_SUMMARY
+          echo "- **URL:** https://metaclass.com.br" >> $GITHUB_STEP_SUMMARY
+          echo "- **Commit:** \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Triggered by:** ${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
