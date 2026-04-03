@@ -263,7 +263,7 @@ export default function Produtos() {
                 </span>
               </h2>
               <p className="mt-4 text-gray-600 text-lg max-w-2xl mx-auto">
-                A plataforma SaaS de gestão mais completa para clínicas e consultórios médicos.
+                O único sistema híbrido do Brasil: médico + odontológico + multiprofissional em uma só plataforma. +80 funcionalidades e +500 clínicas ativas.
               </p>
             </div>
 
@@ -283,19 +283,17 @@ export default function Produtos() {
                   </div>
 
                   <p className="text-lg text-gray-600 mb-6 leading-relaxed">
-                    Sistema completo de gestão para clínicas e consultórios. Prontuário eletrônico, agenda médica
-                    inteligente, controle financeiro e gestão de equipe — tudo em uma plataforma segura, intuitiva
-                    e em conformidade com a LGPD.
+                    O único sistema do Brasil que atende clínicas médicas, odontológicas e multiprofissionais com módulos completos para cada especialidade. Prontuário SOAP, odontograma, TISS, IA integrada e muito mais.
                   </p>
 
                   <div className="space-y-3 mb-8">
                     {[
-                      { icon: FileText, text: 'Prontuário eletrônico completo e seguro' },
-                      { icon: Calendar, text: 'Agenda médica inteligente com confirmação automática' },
-                      { icon: Users, text: 'Gestão de pacientes com histórico clínico' },
-                      { icon: TrendingUp, text: 'Controle financeiro e faturamento completo' },
-                      { icon: ClipboardList, text: 'Prescrição digital integrada' },
-                      { icon: Heart, text: 'Gestão de planos de saúde' },
+                      { icon: FileText, text: 'Prontuário SOAP + Odontograma + Periograma' },
+                      { icon: Calendar, text: 'Agenda inteligente com confirmação via WhatsApp' },
+                      { icon: Users, text: '11 perfis profissionais com RBAC enterprise' },
+                      { icon: TrendingUp, text: 'Faturamento TISS médico + GTO odontológico' },
+                      { icon: ClipboardList, text: 'IA integrada (Agente Nest, triagem, CID-10)' },
+                      { icon: Heart, text: 'Portal do paciente com teleconsulta e agendamento 24/7' },
                     ].map((f) => (
                       <div key={f.text} className="flex items-center gap-3 text-gray-700">
                         <f.icon className="w-5 h-5 text-teal-600 flex-shrink-0" />
@@ -332,13 +330,13 @@ export default function Produtos() {
                     <p className="text-lg font-bold">ClinicNest</p>
                     <p className="text-sm opacity-80 mt-1">by Metaclass</p>
                     <p className="text-base font-semibold opacity-95 mt-3 leading-snug">
-                      Gestão Profissional para Clínicas e Consultórios
+                      Médico + Odonto + Multiprofissional
                     </p>
                     <div className="mt-6 grid grid-cols-3 gap-3">
                       {[
-                        { value: 'R$79,90', label: '/mês' },
+                        { value: 'R$67,42', label: 'a partir/mês' },
                         { value: '4.9★', label: 'nota' },
-                        { value: '500+', label: 'avaliações' },
+                        { value: '500+', label: 'clínicas' },
                       ].map((s) => (
                         <div key={s.label} className="bg-white/15 rounded-xl py-2 px-1">
                           <div className="font-bold text-base">{s.value}</div>
@@ -356,23 +354,23 @@ export default function Produtos() {
               {[
                 {
                   icon: Smartphone,
-                  title: 'Acesso em qualquer dispositivo',
-                  text: 'Web e mobile. Acesse prontuários, agenda e relatórios de qualquer lugar com segurança.',
+                  title: 'Único sistema híbrido',
+                  text: 'Médico + odontológico + multiprofissional em uma só plataforma. Sem integrações externas.',
                 },
                 {
                   icon: Shield,
-                  title: 'LGPD by design',
-                  text: 'Dados clínicos protegidos com criptografia e controle de acesso rigoroso desde a arquitetura.',
+                  title: 'LGPD + CFM + Assinatura Digital',
+                  text: 'Criptografia, RBAC enterprise, retenção CFM 20 anos e assinatura digital A1/A3/Nuvem (BirdID).',
                 },
                 {
                   icon: Activity,
-                  title: 'Relatórios clínicos',
-                  text: 'Relatórios avançados de produtividade, faturamento por convênio e evolução dos pacientes.',
+                  title: 'IA Integrada',
+                  text: 'Agente IA (Nest), triagem inteligente, sugestão CID-10, transcrição de áudio e chat IA para pacientes.',
                 },
                 {
                   icon: Star,
-                  title: 'Suporte humanizado',
-                  text: 'SLA definido e suporte real. Sua equipe nunca fica sozinha quando precisar de ajuda.',
+                  title: 'Portal do Paciente',
+                  text: 'Agendamento 24/7, teleconsulta, documentos digitais e pagamento online. Reduza ligações em 70%.',
                 },
               ].map((d) => (
                 <div key={d.title} className="rounded-2xl border border-gray-100 bg-white shadow-md p-6">

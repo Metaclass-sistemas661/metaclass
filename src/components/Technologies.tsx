@@ -4,7 +4,7 @@ export default function Technologies() {
   const techs = [
     { icon: Code2, title: 'React & TypeScript', description: 'Interfaces modernas e robustas' },
     { icon: Database, title: 'Supabase & PostgreSQL', description: 'Banco de dados escalável' },
-    { icon: Cloud, title: 'Vercel & Edge Computing', description: 'Deploy global ultra-rápido' },
+    { icon: Cloud, title: 'Firebase Hosting', description: 'Deploy global ultra-rápido' },
     { icon: Shield, title: 'Segurança de Ponta', description: 'Proteção de dados avançada' },
   ]
 

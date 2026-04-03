@@ -33,12 +33,21 @@ npm run build
 npm run preview
 ```
 
-## 🌐 Deploy na Vercel
+## 🌐 Deploy no Firebase Hosting
 
-1. Faça push deste código para o GitHub
-2. Importe o repositório na Vercel
-3. Configure o domínio: `www.metaclass.com.br`
-4. Deploy automático!
+```bash
+# Instalar Firebase CLI (se ainda não tiver)
+npm install -g firebase-tools
+
+# Login no Firebase
+firebase login
+
+# Build do projeto
+npm run build
+
+# Deploy
+firebase deploy --only hosting
+```
 
 ## 📂 Estrutura do Projeto
 
@@ -61,13 +70,14 @@ metaclass-website/
 ├── package.json            # Dependências
 ├── tailwind.config.js      # Config Tailwind
 ├── vite.config.ts          # Config Vite
-└── vercel.json             # Config Vercel + Redirects
+├── firebase.json          # Config Firebase Hosting + Redirects
+└── .firebaserc            # Projeto Firebase
 ```
 
 ## 🔗 Redirects Configurados
 
 - `/beautygest` → redireciona para `beautygest.metaclass.com.br`
-- Configurado automaticamente no `vercel.json`
+- Configurado automaticamente no `firebase.json`
 
 ## 📝 Licença
 
