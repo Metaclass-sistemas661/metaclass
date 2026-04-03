@@ -4,6 +4,7 @@
     "runtime": "nodejs20"
   },
   "hosting": {
+    "target": "metaclass",
     "public": "dist",
     "ignore": [
       "firebase.json",

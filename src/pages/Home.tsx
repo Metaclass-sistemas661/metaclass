@@ -530,7 +530,7 @@ export default function Home() {
                   </div>
                   <div className="mb-6 p-3 rounded-xl bg-teal-50 border border-teal-100">
                     <p className="text-sm text-teal-800">
-                      <span className="font-bold">A partir de R$67,42/mês</span> · 5 dias grátis · Sem cartão de crédito
+                      <span className="font-bold">A partir de R$67,42/mês</span> · 7 dias grátis · Sem cartão de crédito
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-3">
@@ -824,7 +824,7 @@ export default function Home() {
                     Começar grátis
                   </a>
                   <p className={`text-center text-[10px] mt-2 ${plan.popular ? 'text-white/50' : 'text-gray-400'}`}>
-                    5 dias grátis · Sem cartão
+                    7 dias grátis · Sem cartão
                   </p>
                 </motion.div>
               ))}
